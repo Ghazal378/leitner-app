@@ -1,0 +1,33 @@
+:root {
+  --color-background: #f5f7f5;
+  --color-surface: #ffffff;
+  --color-text: #192b25;
+  --color-muted: #52635b;
+  --color-border: #d7dfd9;
+  --color-primary: #22624b;
+  --color-primary-hover: #194a38;
+  --color-primary-soft: #e4f0e9;
+  --color-warning: #744700;
+  --color-warning-soft: #fff3d9;
+  --color-error: #912d32;
+  --color-error-soft: #fcebed;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+  --font-small: 0.875rem;
+  --font-base: 1rem;
+  --font-large: 1.125rem;
+  --font-heading: 1.5rem;
+  --font-title: 2rem;
+  --radius-small: 0.5rem;
+  --radius-large: 0.875rem;
+  --content-width: 70rem;
+  --touch-size: 2.75rem;
+}
