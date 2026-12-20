@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { DeckCard } from "../components/decks/DeckCard";
 import { DeckForm } from "../components/decks/DeckForm";
 import type { Deck } from "../domain/types";
 import { useReviewNow } from "../hooks/useReviewNow";
+import { useStartStudy } from "../hooks/useStartStudy";
 import { useAppState } from "../state/AppStateContext";
 import "../styles/decks.css";
 
@@ -11,7 +11,7 @@ type OpenForm = { mode: "create" } | { mode: "edit"; deckId: string };
 
 export function DecksPage() {
   const { state, dispatch } = useAppState();
-  const navigate = useNavigate();
+  const startStudy = useStartStudy();
   const now = useReviewNow(state);
   const [form, setForm] = useState<OpenForm | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -27,16 +27,6 @@ export function DecksPage() {
       return;
     }
     if (form?.mode === "edit" && form.deckId === deck.id) setForm(null);
-  }
-
-  function startStudy(deckId: string, timed: boolean) {
-    setActionError(null);
-    const replaceExisting = state.session !== null;
-    if (replaceExisting && !window.confirm("یک جلسه‌ی نیمه‌تمام دارید. جلسه‌ی قبلی بسته شود و جلسه‌ی جدید شروع شود؟ پاسخ‌های ثبت‌شده حفظ می‌شوند.")) return;
-
-    const result = dispatch({ type: "session/start", deckId, timed, replaceExisting });
-    if (result.ok) navigate("/study");
-    else setActionError(result.error);
   }
 
   return (
@@ -72,7 +62,7 @@ export function DecksPage() {
                 now={now}
                 onEdit={() => setForm({ mode: "edit", deckId: deck.id })}
                 onDelete={() => deleteDeck(deck)}
-                onStartStudy={(timed) => startStudy(deck.id, timed)}
+                onStartStudy={(timed) => setActionError(startStudy(deck.id, timed))}
               />
             </li>
           ))}
