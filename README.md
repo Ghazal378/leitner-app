@@ -1,2 +1,2 @@
-Leitner Box:
-A learning tool using Flashcards implemented via React and TypeScript
+Leitener Box
+a learning tool using flashcard that is client-side only and implemented via React and TypeScript.
