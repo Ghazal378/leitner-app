@@ -1,75 +1,69 @@
-# React + TypeScript + Vite
+# Leitner Box (جعبه لایتنر)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A client-side spaced repetition flashcard web application built with **React**, **TypeScript**, and **Vite**, featuring a Persian (RTL) interface, pure domain logic, and resilient LocalStorage persistence.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Deck & Card Management:** Create, edit, and delete decks and flashcards with form validation and live due counters.
+- **Basic & Cloze-Deletion Cards:** Supports standard Q&A cards and `[[cloze]]` cards. Editing a cloze template preserves the box level and review schedule of unchanged blanks.
+- **5-Box Leitner Algorithm:** Moves cards across boxes 1–5 with intervals of 1, 2, 4, 8, and 16 days (or minutes in **Test Mode**).
+- **Normal & Timed Study Sessions:**
+  - Resume unfinished sessions seamlessly after a page refresh.
+  - **15-second Timed Mode** powered by an absolute deadline timer with 5-second visual warnings, duplicate-click protection, and safe tab-switching behavior.
+  - Early finish and detailed session summary (accuracy, duration, box changes, timeouts).
+- **Search & Filtering:** Search across all cards (questions and answers) combined with status filters (`all`, `due`, `not-due`).
+- **Resilient Persistence & JSON Transfer:**
+  - Automatic saving to LocalStorage (`leitner:v1`) with transactional rollback on storage errors (e.g., `QuotaExceededError`).
+  - Manual runtime type guards for safe recovery from corrupted LocalStorage data and strict validation for JSON import/export.
+- **Undo / Redo:** In-memory undo/redo stack for normal study sessions.
+- **Written Quiz:** Independent in-memory quiz mode (`/quiz/:deckId`) covering all cards in a deck without affecting Leitner boxes or schedules.
+- **Accessible & Responsive UI:** Persian RTL layout, mobile-friendly design, CSS variables, and `prefers-reduced-motion` support.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **UI:** React + TypeScript + React Router
+- **Build & Package Manager:** Vite + pnpm
+- **Testing:** Vitest (248 tests across 13 test files)
+- **Persistence:** Browser LocalStorage + JSON Import/Export
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── domain/       # Pure Leitner, cloze, session, search, undo/redo, and quiz logic (no React/DOM)
+├── storage/      # LocalStorage persistence, JSON import/export, and manual type guards
+├── state/        # App store, reducer, React Context, and rollback-safe auto-save
+├── pages/        # Route-level pages (Decks, Deck, Study, Cards, Settings, Quiz)
+├── components/   # Modular UI components grouped by feature
+├── hooks/        # Custom hooks (deadline countdown timer, review clock, session launch)
+├── styles/       # CSS variables, global RTL/responsive styles, and page stylesheets
+└── utils/        # Persian number and date formatting helpers
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js (v18+ recommended)
+- pnpm
 
+### Installation
+
+```bash
+pnpm install
 ```
+
+### Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Vite development server |
+| `pnpm typecheck` | Run TypeScript type checking |
+| `pnpm test` | Run the Vitest test suite (248 tests) |
+| `pnpm build` | Build the production bundle into `dist/` |
+| `pnpm preview` | Preview the production build locally |
+
+## Documentation
+
+- `PRD.md` — Product requirements, acceptance criteria, and technical decisions.
+- `AGENTS.md` — Development guidelines, architecture rules, and coding constraints.
