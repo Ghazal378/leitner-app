@@ -1,33 +1,39 @@
-import { getClozeQuestion } from "../../domain/cloze";
+import { Link } from "react-router-dom";
+import { getCardText } from "../../domain/cardSearch";
 import { isDue } from "../../domain/leitner";
-import type { Card, TimestampMs } from "../../domain/types";
+import type { Card, Deck, TimestampMs } from "../../domain/types";
 import { formatNumber, formatReviewTime } from "../../utils/format";
 
 interface CardListItemProps {
   card: Card;
   now: TimestampMs;
-  onEdit: () => void;
-  onDelete: () => void;
+  deck?: Deck;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
-export function CardListItem({ card, now, onEdit, onDelete }: CardListItemProps) {
-  const question = card.type === "basic" ? card.question : getClozeQuestion(card);
-  const answer = card.type === "basic" ? card.answer : card.clozeText;
+export function CardListItem({ card, now, deck, onEdit, onDelete }: CardListItemProps) {
+  const { question, answer } = getCardText(card);
   const due = isDue(card, now);
 
   return (
     <article className="surface card-list-item">
+      {deck && (
+        <Link className="card-deck-link" to={`/decks/${encodeURIComponent(deck.id)}`} dir="auto">{deck.name}</Link>
+      )}
       <header className="card-item-header">
         <div className="card-item-labels">
           <span className="card-type">{card.type === "basic" ? "معمولی" : "جای خالی"}</span>
           <span className="card-box">جعبه‌ی {formatNumber(card.box)}</span>
         </div>
-        <div className="page-actions">
-          <button type="button" className="button button-compact" onClick={onEdit} aria-label={`ویرایش کارت ${question}`}>
-            {card.type === "cloze" ? "ویرایش گروه" : "ویرایش"}
-          </button>
-          <button type="button" className="button button-compact button-danger" onClick={onDelete} aria-label={`حذف کارت ${question}`}>حذف</button>
-        </div>
+        {(onEdit || onDelete) && (
+          <div className="page-actions">
+            {onEdit && <button type="button" className="button button-compact" onClick={onEdit} aria-label={`ویرایش کارت ${question}`}>
+              {card.type === "cloze" ? "ویرایش گروه" : "ویرایش"}
+            </button>}
+            {onDelete && <button type="button" className="button button-compact button-danger" onClick={onDelete} aria-label={`حذف کارت ${question}`}>حذف</button>}
+          </div>
+        )}
       </header>
       <dl className="card-content">
         <div><dt>سوال</dt><dd dir="auto">{question}</dd></div>

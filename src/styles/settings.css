@@ -1,0 +1,57 @@
+.settings-page { width: min(100%, 48rem); margin-inline: auto; }
+.settings-section { display: grid; gap: var(--space-4); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
+.setting-text { display: grid; gap: var(--space-1); min-width: 0; flex: 1 1 16rem; }
+.setting-text h3 { font-size: var(--font-base); margin: 0; }
+.setting-text .secondary-text { font-size: var(--font-small); }
+.settings-error { color: var(--color-error); }
+
+.settings-switch {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 1.75rem;
+  margin: 0;
+  border: 1px solid var(--color-muted);
+  border-radius: 2rem;
+  background: var(--color-border);
+  cursor: pointer;
+}
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--space-1);
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+}
+.settings-switch:checked { background: var(--color-primary); border-color: var(--color-primary); }
+.settings-switch:checked::before { inset-inline-start: calc(100% - 1.25rem - var(--space-1)); border-color: var(--color-surface); }
+
+.json-import { display: grid; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--color-border); min-width: 0; }
+.json-select-button { justify-self: start; }
+.json-select-button:disabled { color: var(--color-muted); background: var(--color-background); border-color: var(--color-border); cursor: not-allowed; }
+.import-confirmation {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-small);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  overflow-wrap: anywhere;
+}
+.import-replace-button { color: var(--color-surface); background: var(--color-error); border-color: var(--color-error); }
+.import-replace-button:hover { border-color: var(--color-error); }
+.import-success { padding: var(--space-3); background: var(--color-primary-soft); color: var(--color-primary); border-radius: var(--radius-small); }
+
+@media (max-width: 40rem) {
+  .setting-row > button { width: 100%; }
+  .json-select-button { width: 100%; }
+  .import-confirmation .page-actions > .button { flex: 1 1 auto; }
+}

@@ -104,7 +104,38 @@
 }
 .card-due { color: var(--color-primary); font-weight: 600; }
 
+.card-deck-link { font-weight: 600; overflow-wrap: anywhere; align-self: flex-start; }
+.card-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); align-items: end; }
+.card-search-field { display: grid; gap: var(--space-2); min-width: 0; }
+.card-search-field label, .card-filter-status legend { font-weight: 600; }
+.card-search-field input {
+  min-width: 0;
+  width: 100%;
+  min-height: var(--touch-size);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+}
+.card-filter-status { border: 0; margin: 0; padding: 0; min-width: 0; }
+.card-filter-status legend { padding: 0; margin-block-end: var(--space-2); }
+.card-filter-options { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.card-filter-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-size);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  font-size: var(--font-small);
+}
+.card-filter-option input { accent-color: var(--color-primary); }
+.card-filter-option.is-selected { color: var(--color-primary); background: var(--color-primary-soft); border-color: var(--color-primary); }
+
 @media (max-width: 40rem) {
+  .card-filters { grid-template-columns: 1fr; }
   .card-form > .page-actions > .button { flex: 1 1 auto; }
   .card-item-header > .page-actions { width: 100%; }
   .card-item-header > .page-actions > .button { flex: 1 1 auto; }
