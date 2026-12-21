@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { PagePlaceholder } from "../components/PagePlaceholder";
-import { ActiveStudy } from "../components/study/ActiveStudy";
+import { StudySessionContent } from "../components/study/StudySessionContent";
 import { StudyResult } from "../components/study/StudyResult";
 import type { StudyViewState } from "../domain/types";
 import { useAppState } from "../state/AppStateContext";
@@ -29,8 +29,8 @@ export function StudyPage() {
   const deck = state.decks.find((item) => item.id === session.deckId);
 
   return (
-    <ActiveStudy
-      key={`${session.deckId}-${session.startedAt}-${session.currentIndex}-${currentId}`}
+    <StudySessionContent
+      key={JSON.stringify([session.deckId, session.startedAt, session.timed])}
       session={session}
       card={card}
       deckName={deck?.name}

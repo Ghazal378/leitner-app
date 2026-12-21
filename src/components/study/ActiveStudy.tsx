@@ -1,21 +1,25 @@
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Card, SessionAnswerOutcome, StudySession, StudyViewState, TimestampMs } from "../../domain/types";
+import type { Card, SessionAnswerOutcome, StudySession, StudyViewState, TimestampMs, UndoRedoState } from "../../domain/types";
+import type { UndoRedoAction } from "../../domain/undoRedo";
 import { useStudyCountdown } from "../../hooks/useStudyCountdown";
 import { useAppState } from "../../state/AppStateContext";
 import { StudyProgress } from "./StudyProgress";
 import { StudyPrompt } from "./StudyPrompt";
 import { StudyCountdown } from "./StudyCountdown";
+import { StudyHistoryControls } from "./StudyHistoryControls";
 
 interface ActiveStudyProps {
   session: StudySession;
   card: Card | undefined;
   deckName?: string;
+  history: UndoRedoState;
+  updateHistory: (action: UndoRedoAction) => void;
 }
 
 type ActiveView = Extract<StudyViewState, { status: "question" | "answer" }>;
 
-export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
+export function ActiveStudy({ session, card, deckName, history, updateHistory }: ActiveStudyProps) {
   const { dispatch } = useAppState();
   const [view, setView] = useState<ActiveView>({ status: "question", deadline: null });
   const [error, setError] = useState<string | null>(null);
@@ -33,8 +37,10 @@ export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
     if (!result.ok) {
       locked.current = false;
       setError(result.error);
+    } else if (!session.timed && result.historyEntry) {
+      updateHistory({ type: "record", entry: result.historyEntry });
     }
-  }, [card, dispatch, session.timed, view.deadline]);
+  }, [card, dispatch, session.timed, view.deadline, updateHistory]);
 
   const onTimeout = useCallback((now: TimestampMs) => submitAnswer("timeout", now), [submitAnswer]);
   const remainingMs = useStudyCountdown(session.timed && card !== undefined, view.deadline, beginCountdown, onTimeout);
@@ -47,6 +53,23 @@ export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
   function answer(outcome: Extract<SessionAnswerOutcome, "correct" | "wrong">) {
     const answeredAt = Date.now();
     if (view.status === "answer") submitAnswer(outcome, answeredAt);
+  }
+
+  function changeHistory(direction: "undo" | "redo") {
+    if (session.timed || locked.current) return;
+    const stack = direction === "undo" ? history.undoStack : history.redoStack;
+    const entry = stack.at(-1);
+    if (!entry) return;
+
+    locked.current = true;
+    setError(null);
+    const result = dispatch({ type: direction === "undo" ? "session/undo" : "session/redo", entry });
+    if (result.ok) {
+      updateHistory({ type: direction });
+    } else {
+      locked.current = false;
+      setError(result.error);
+    }
   }
 
   function finish() {
@@ -73,6 +96,14 @@ export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
       {error && <p className="message message-error" role="alert">{error}</p>}
       <StudyProgress session={session} />
       {session.timed && card && <StudyCountdown remainingMs={remainingMs} />}
+      {!session.timed && (
+        <StudyHistoryControls
+          canUndo={history.undoStack.length > 0}
+          canRedo={history.redoStack.length > 0}
+          onUndo={() => changeHistory("undo")}
+          onRedo={() => changeHistory("redo")}
+        />
+      )}
 
       {!card ? (
         <div className="surface study-notice" role="alert">
