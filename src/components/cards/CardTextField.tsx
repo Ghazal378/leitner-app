@@ -8,9 +8,10 @@ interface CardTextFieldProps {
   help?: string;
   rows?: number;
   autoFocus?: boolean;
+  required?: boolean;
 }
 
-export function CardTextField({ label, value, onChange, error, help, rows = 3, autoFocus }: CardTextFieldProps) {
+export function CardTextField({ label, value, onChange, error, help, rows = 3, autoFocus, required = true }: CardTextFieldProps) {
   const id = useId();
   const helpId = `${id}-help`;
   const errorId = `${id}-error`;
@@ -27,7 +28,7 @@ export function CardTextField({ label, value, onChange, error, help, rows = 3, a
         rows={rows}
         dir="auto"
         autoFocus={autoFocus}
-        required
+        required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
       />

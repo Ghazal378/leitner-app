@@ -1,22 +1,19 @@
 import type { Deck } from "./types";
-
-function normalizeDeckName(name: string): string {
-  return name.trim().replace(/[A-Z]/g, (letter) => letter.toLowerCase());
-}
+import { normalizeEnglishText } from "./text";
 
 export function validateDeckName(
   name: string,
   decks: readonly Deck[],
   editingDeckId?: string,
 ): string | null {
-  const normalizedName = normalizeDeckName(name);
+  const normalizedName = normalizeEnglishText(name);
 
   if (!normalizedName) {
     return "نام مجموعه نمی‌تواند خالی باشد.";
   }
 
   if (decks.some((deck) =>
-    deck.id !== editingDeckId && normalizeDeckName(deck.name) === normalizedName,
+    deck.id !== editingDeckId && normalizeEnglishText(deck.name) === normalizedName,
   )) {
     return "این نام مجموعه قبلاً استفاده شده است.";
   }
