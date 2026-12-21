@@ -60,16 +60,17 @@ export function applySessionAction(state: AppState, action: SessionAction, now: 
       const card = state.cards.find((item) => item.id === action.cardId);
       if (!session || !card) return { ok: false, error: "کارت فعلی یا جلسه پیدا نشد." };
 
+      const answeredAt = action.answeredAt ?? now;
       let outcome = action.outcome;
       if (session.timed && action.deadline !== undefined) {
-        if (outcome === "timeout" && now < action.deadline) return { ok: false, error: "زمان کارت هنوز تمام نشده است." };
-        if (now > action.deadline) outcome = "timeout";
+        if (outcome === "timeout" && answeredAt <= action.deadline) return { ok: false, error: "زمان کارت هنوز تمام نشده است." };
+        if (answeredAt > action.deadline) outcome = "timeout";
       }
 
-      const result = recordAnswer(session, card, outcome, now, state.settings);
+      const result = recordAnswer(session, card, outcome, answeredAt, state.settings);
       if (!result) return { ok: false, error: "پاسخ این کارت قابل ثبت نیست." };
 
-      const transition = updateProgress(state, result.session, result.card, now);
+      const transition = updateProgress(state, result.session, result.card, answeredAt);
       if (!transition.ok || session.timed || isSessionFinished(result.session)) return transition;
 
       const historyEntry: UndoHistoryEntry = {

@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import type { Card, SessionAnswerOutcome, StudySession, StudyViewState } from "../../domain/types";
+import type { Card, SessionAnswerOutcome, StudySession, StudyViewState, TimestampMs } from "../../domain/types";
+import { useStudyCountdown } from "../../hooks/useStudyCountdown";
 import { useAppState } from "../../state/AppStateContext";
 import { StudyProgress } from "./StudyProgress";
 import { StudyPrompt } from "./StudyPrompt";
+import { StudyCountdown } from "./StudyCountdown";
 
 interface ActiveStudyProps {
   session: StudySession;
@@ -19,20 +21,32 @@ export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
   const [error, setError] = useState<string | null>(null);
   const locked = useRef(false);
 
-  function showAnswer() {
-    if (locked.current || view.status !== "question") return;
-    setView({ status: "answer", deadline: view.deadline });
-  }
+  const beginCountdown = useCallback((deadline: TimestampMs) => {
+    setView((current) => current.deadline === null ? { ...current, deadline } : current);
+  }, []);
 
-  function answer(outcome: Extract<SessionAnswerOutcome, "correct" | "wrong">) {
-    if (locked.current || !card || session.timed || view.status !== "answer") return;
+  const submitAnswer = useCallback((outcome: SessionAnswerOutcome, answeredAt: TimestampMs) => {
+    if (locked.current || !card || (session.timed && view.deadline === null)) return;
     locked.current = true;
     setError(null);
-    const result = dispatch({ type: "session/answer", cardId: card.id, outcome });
+    const result = dispatch({ type: "session/answer", cardId: card.id, outcome, deadline: view.deadline ?? undefined, answeredAt });
     if (!result.ok) {
       locked.current = false;
       setError(result.error);
     }
+  }, [card, dispatch, session.timed, view.deadline]);
+
+  const onTimeout = useCallback((now: TimestampMs) => submitAnswer("timeout", now), [submitAnswer]);
+  const remainingMs = useStudyCountdown(session.timed && card !== undefined, view.deadline, beginCountdown, onTimeout);
+
+  function showAnswer() {
+    if (locked.current || view.status !== "question" || (session.timed && view.deadline === null)) return;
+    setView({ status: "answer", deadline: view.deadline });
+  }
+
+  function answer(outcome: Extract<SessionAnswerOutcome, "correct" | "wrong">) {
+    const answeredAt = Date.now();
+    if (view.status === "answer") submitAnswer(outcome, answeredAt);
   }
 
   function finish() {
@@ -58,22 +72,20 @@ export function ActiveStudy({ session, card, deckName }: ActiveStudyProps) {
 
       {error && <p className="message message-error" role="alert">{error}</p>}
       <StudyProgress session={session} />
+      {session.timed && card && <StudyCountdown remainingMs={remainingMs} />}
 
       {!card ? (
         <div className="surface study-notice" role="alert">
           <p>کارت فعلی پیدا نشد.</p>
           <Link className="button" to="/">بازگشت به مجموعه‌ها</Link>
         </div>
-      ) : session.timed ? (
-        <div className="surface study-notice">
-          <p>رابط جلسه‌ی زمان‌دار در مرحله‌ی بعد تکمیل خواهد شد.</p>
-          <Link className="button" to="/">بازگشت به مجموعه‌ها</Link>
-        </div>
       ) : (
         <>
           <StudyPrompt card={card} view={view} />
-          {view.status === "question" ? (
-            <button type="button" className="button button-primary study-reveal" onClick={showAnswer}>نمایش پاسخ</button>
+          {session.timed && remainingMs === 0 && error ? (
+            <button type="button" className="button button-primary study-reveal" onClick={() => onTimeout(Date.now())}>تلاش مجدد برای ثبت پایان زمان</button>
+          ) : view.status === "question" ? (
+            <button type="button" className="button button-primary study-reveal" disabled={session.timed && view.deadline === null} onClick={showAnswer}>نمایش پاسخ</button>
           ) : (
             <div className="study-answer-actions">
               <button type="button" className="button button-primary" onClick={() => answer("correct")}>بلد بودم</button>

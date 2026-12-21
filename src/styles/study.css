@@ -39,6 +39,21 @@
 .study-progress progress::-webkit-progress-value { background: var(--color-primary); }
 .study-progress progress::-moz-progress-bar { background: var(--color-primary); }
 
+.study-countdown {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+.countdown-label { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.countdown-label strong { font-size: var(--font-large); font-variant-numeric: tabular-nums; }
+.study-countdown progress { width: 100%; height: var(--space-2); accent-color: var(--color-primary); }
+.study-countdown-warning { background: var(--color-error-soft); border-color: var(--color-error); color: var(--color-error); }
+.study-countdown-warning progress { accent-color: var(--color-error); }
+
 .study-card {
   display: grid;
   gap: var(--space-4);

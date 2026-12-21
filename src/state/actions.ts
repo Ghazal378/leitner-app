@@ -10,7 +10,7 @@ export type AppAction =
   | { type: "cloze/create"; deckId: string; templateText: string }
   | { type: "cloze/edit"; clozeGroupId: string; templateText: string }
   | { type: "session/start"; deckId: string; timed: boolean; replaceExisting?: boolean }
-  | { type: "session/answer"; cardId: string; outcome: SessionAnswerOutcome; deadline?: TimestampMs }
+  | { type: "session/answer"; cardId: string; outcome: SessionAnswerOutcome; deadline?: TimestampMs; answeredAt?: TimestampMs }
   | { type: "session/undo"; entry: UndoHistoryEntry }
   | { type: "session/redo"; entry: UndoHistoryEntry }
   | { type: "session/finish" }
