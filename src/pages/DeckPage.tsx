@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { CardEditor } from "../components/cards/CardEditor";
 import { CardListItem } from "../components/cards/CardListItem";
 import { DeckStudyControls } from "../components/decks/DeckStudyControls";
-import { PagePlaceholder } from "../components/PagePlaceholder";
+import { DeckNotFound } from "../components/DeckNotFound";
 import type { Card, Deck, SessionSummary } from "../domain/types";
 import { useReviewNow } from "../hooks/useReviewNow";
 import { useStartStudy } from "../hooks/useStartStudy";
@@ -18,14 +18,7 @@ export function DeckPage() {
   const { state } = useAppState();
   const deck = state.decks.find((item) => item.id === deckId);
 
-  if (!deck) {
-    return (
-      <PagePlaceholder title="مجموعه پیدا نشد">
-        <p role="alert" className="secondary-text">مجموعه‌ی موردنظر وجود ندارد.</p>
-        <Link className="button" to="/">بازگشت به مجموعه‌ها</Link>
-      </PagePlaceholder>
-    );
-  }
+  if (!deck) return <DeckNotFound />;
 
   return <DeckContent key={deck.id} deck={deck} />;
 }

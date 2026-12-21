@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { PagePlaceholder } from "../components/PagePlaceholder";
+import { DeckNotFound } from "../components/DeckNotFound";
 import { WrittenQuiz } from "../components/quiz/WrittenQuiz";
 import { createWrittenQuiz } from "../domain/writtenQuiz";
 import { useAppState } from "../state/AppStateContext";
@@ -11,14 +12,7 @@ export function QuizPage() {
   const { state } = useAppState();
   const deck = state.decks.find((item) => item.id === deckId);
 
-  if (!deck) {
-    return (
-      <PagePlaceholder title="مجموعه پیدا نشد">
-        <p role="alert" className="secondary-text">مجموعه‌ی موردنظر وجود ندارد.</p>
-        <Link className="button" to="/">بازگشت به مجموعه‌ها</Link>
-      </PagePlaceholder>
-    );
-  }
+  if (!deck) return <DeckNotFound />;
 
   const initialSession = createWrittenQuiz(deck.id, state.cards);
   if (!initialSession) {

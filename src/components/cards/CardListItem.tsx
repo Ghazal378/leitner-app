@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { getCardText } from "../../domain/cardSearch";
+import { getCardText } from "../../domain/cardText";
 import { isDue } from "../../domain/leitner";
 import type { Card, Deck, TimestampMs } from "../../domain/types";
 import { formatNumber, formatReviewTime } from "../../utils/format";

@@ -14,22 +14,6 @@
   padding-block: var(--space-7);
 }
 
-.decks-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  gap: var(--space-4);
-  list-style: none;
-  padding: 0;
-}
-
-.decks-grid > li { min-width: 0; }
-.deck-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  height: 100%;
-}
-
 .deck-card-heading h2 { font-size: var(--font-large); min-width: 0; }
 .button-compact { padding-inline: var(--space-3); font-size: var(--font-small); }
 .button-danger { color: var(--color-error); }

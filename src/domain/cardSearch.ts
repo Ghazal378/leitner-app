@@ -1,13 +1,9 @@
-import { getClozeQuestion } from "./cloze";
+import { getCardText } from "./cardText";
 import { isDue } from "./leitner";
 import { normalizeEnglishText } from "./text";
 import type { Card, CardFilterStatus, TimestampMs } from "./types";
 
-export function getCardText(card: Card): { question: string; answer: string } {
-  return card.type === "basic"
-    ? { question: card.question, answer: card.answer }
-    : { question: getClozeQuestion(card), answer: card.clozeText };
-}
+export { getCardText } from "./cardText";
 
 export function filterCards(
   cards: readonly Card[],

@@ -1,3 +1,4 @@
+import { compareCreatedAtAndId } from "./cardOrder";
 import { isDue, reviewCard } from "./leitner";
 import type {
   Card,
@@ -20,12 +21,7 @@ export function getDueCards(
       const byReview = first.nextReview - second.nextReview;
       if (byReview !== 0) return byReview;
 
-      const byCreation = first.createdAt - second.createdAt;
-      if (byCreation !== 0) return byCreation;
-
-      if (first.id < second.id) return -1;
-      if (first.id > second.id) return 1;
-      return 0;
+      return compareCreatedAtAndId(first, second);
     });
 }
 
@@ -102,13 +98,18 @@ export function removeCardFromSession(
   };
 }
 
-export function summarizeSession(session: StudySession, now: TimestampMs): SessionSummary {
+export function getSessionAnswerCounts(session: StudySession) {
   const totalAnswered = session.answers.length;
   const correctCount = session.answers.filter((answer) => answer.outcome === "correct").length;
+  return { totalAnswered, correctCount, wrongCount: totalAnswered - correctCount };
+}
+
+export function summarizeSession(session: StudySession, now: TimestampMs): SessionSummary {
+  const { totalAnswered, correctCount, wrongCount } = getSessionAnswerCounts(session);
   const summary = {
     totalAnswered,
     correctCount,
-    wrongCount: totalAnswered - correctCount,
+    wrongCount,
     successRate: totalAnswered === 0 ? null : (correctCount / totalAnswered) * 100,
     durationMs: Math.max(0, now - session.startedAt),
     boxChangedCount: session.answers.filter((answer) => answer.initialBox !== answer.finalBox).length,

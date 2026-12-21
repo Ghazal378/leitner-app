@@ -1,9 +1,9 @@
+import { getSessionAnswerCounts } from "../../domain/session";
 import type { StudySession } from "../../domain/types";
 import { formatNumber } from "../../utils/format";
 
 export function StudyProgress({ session }: { session: StudySession }) {
-  const correctCount = session.answers.filter((answer) => answer.outcome === "correct").length;
-  const wrongCount = session.answers.length - correctCount;
+  const { correctCount, wrongCount } = getSessionAnswerCounts(session);
   const total = session.cardIds.length;
   const current = Math.min(session.currentIndex + 1, total);
 

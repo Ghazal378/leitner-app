@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { getCardText } from "../../domain/cardSearch";
+import { getCardText } from "../../domain/cardText";
 import type { Card, WrittenQuizViewState } from "../../domain/types";
 import { CardTextField } from "../cards/CardTextField";
 import { QuizAnswerDetails } from "./QuizAnswerDetails";

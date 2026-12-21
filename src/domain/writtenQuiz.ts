@@ -1,17 +1,12 @@
-import { getCardText } from "./cardSearch";
+import { compareCreatedAtAndId } from "./cardOrder";
+import { getCardText } from "./cardText";
 import { normalizeEnglishText } from "./text";
 import type { Card, WrittenQuizResult, WrittenQuizSession } from "./types";
 
 export function createWrittenQuiz(deckId: string, cards: readonly Card[]): WrittenQuizSession | null {
   const cardIds = cards
     .filter((card) => card.deckId === deckId)
-    .sort((first, second) => {
-      const byCreation = first.createdAt - second.createdAt;
-      if (byCreation !== 0) return byCreation;
-      if (first.id < second.id) return -1;
-      if (first.id > second.id) return 1;
-      return 0;
-    })
+    .sort(compareCreatedAtAndId)
     .map((card) => card.id);
 
   if (cardIds.length === 0) return null;

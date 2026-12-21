@@ -1,4 +1,4 @@
-import { getClozeQuestion } from "../../domain/cloze";
+import { getCardText } from "../../domain/cardText";
 import type { Card, StudyViewState } from "../../domain/types";
 
 interface StudyPromptProps {
@@ -7,8 +7,7 @@ interface StudyPromptProps {
 }
 
 export function StudyPrompt({ card, view }: StudyPromptProps) {
-  const question = card.type === "basic" ? card.question : getClozeQuestion(card);
-  const answer = card.type === "basic" ? card.answer : card.clozeText;
+  const { question, answer } = getCardText(card);
 
   return (
     <article className="surface study-card">
